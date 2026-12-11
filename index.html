@@ -19,7 +19,7 @@
   [hidden] { display: none !important; }
   html, body { background: var(--ground); }
   body { color: var(--snow); font-family: var(--body); font-size: 15px; line-height: 1.5; margin: 0;
-    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 100px; }
   .app { position: relative; overflow: hidden; isolation: isolate; max-width: 44rem; margin: 0 auto; display: grid; gap: 18px;
     padding: 18px 18px 26px; border-radius: 18px;
     background: radial-gradient(120% 80% at 50% 0%, var(--ground-2) 0%, #12432b 55%, #0a2a1a 100%);
@@ -107,6 +107,81 @@
     @keyframes ps-fall { from { transform: translate(0, 0) rotate(0); } to { transform: translate(1.5rem, 60rem) rotate(200deg); } }
     @keyframes ps-swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
   }
+
+  /* Layout tweaks: centred text, border closer to the screen edges, smaller login title */
+  body { padding-left: max(4px, env(safe-area-inset-left, 0px)); padding-right: max(4px, env(safe-area-inset-right, 0px)); padding-top: 6px; }
+  .app { padding: 14px 12px 22px; text-align: center; }
+  .ps-garland { margin: -14px -4px 0; }
+  .card { padding-left: 12px; padding-right: 12px; }
+  .row { justify-content: center !important; }
+  table.t th, table.t td, table.t .l { text-align: center; }
+  input, select { text-align: center; text-align-last: center; }
+  .seg, .topbar { justify-content: center; }
+  #s-sched h1.xmas, #s-login h1.xmas { font-size: clamp(26px, 7.5vw, 36px); }
+  .live { justify-content: center; }
+  .side select { padding-left: 2px; padding-right: 2px; font-size: 14px; }
+  /* Compact spacing on every screen */
+  body { line-height: 1.25; }
+  .app, .screen, #board-cats { gap: 8px; }
+  .card { padding-top: 16px; padding-bottom: 10px; }
+  .lede { margin-top: 2px; line-height: 1.2; }
+  .note { margin: 2px 0 8px; }
+  .eyebrow { margin-bottom: 2px; }
+  .live { margin-top: 2px; }
+  .tiles, .pair { gap: 8px; }
+  .tiles { margin-top: 6px !important; }
+  .grid { gap: 8px; }
+  .big, .val { line-height: 1.1; margin-top: 1px; }
+  #st-players, #f-team-players, #f-opp-players, #ts-sub, #st-team, #f-opp, #ts-name, #st-cat, #st-total, #ts-total { line-height: 1.2; }
+  table.t th { padding-top: 3px; padding-bottom: 3px; }
+  table.t td { padding-top: 4px; padding-bottom: 4px; }
+  .ps-garland { height: 3.8rem; }
+  .card p.small, .card p.label { margin-top: 0; margin-bottom: 0; }
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
+  table.t th, table.t td { padding-left: 4px; padding-right: 4px; }
+  table.t { font-size: 14px; }
+
+  /* Game schedule screen */
+  .gs-w { --gs: #b0285e; --gs-soft: #fbe3ec; }
+  .gs-m { --gs: #1f5fa8; --gs-soft: #e2edfa; }
+  .gs-x { --gs: #6b3fa0; --gs-soft: #efe6f8; }
+  .gs-nav { display: flex; flex-wrap: nowrap; justify-content: center; gap: 6px; margin: 4px 0 8px; }
+  .gs-jump { font: inherit; font-size: clamp(12px, 3.6vw, 15px); font-weight: 600; white-space: nowrap; border: 0; border-radius: 999px; padding: 8px clamp(8px, 3vw, 16px); color: #fff; background: var(--gs); cursor: pointer; }
+  .card.gs-cat h2 { color: var(--gs); }
+  .gs-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
+  .gs-tab { font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 5px 0; border-radius: 999px; border: 2px solid var(--gs-soft); background: #fff; color: var(--gs); cursor: pointer; }
+  .gs-tab[aria-pressed="true"] { background: var(--gs); border-color: var(--gs); color: #fff; }
+  .gs-pick { width: 100%; margin-bottom: 8px; }
+  .gs-courts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 8px; }
+  .gs-court { border: 1px solid #eadfcb; border-top: 4px solid var(--gs); border-radius: 10px; padding: 6px; background: #fff; color: #2b1d14; line-height: 1.3; }
+  .gs-court.dim { opacity: .35; }
+  .gs-court h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--gs); }
+  .gs-team { background: var(--gs-soft); border-radius: 8px; padding: 4px; font-size: 14px; }
+  .gs-team b { display: block; font-size: 12px; text-transform: uppercase; color: var(--gs); }
+  .gs-team span { display: block; }
+  .gs-team span.hl { background: #fff3c4; font-weight: 700; }
+  .gs-team .tag { display: inline-block; }
+  .gs-vs { margin: 2px 0; font-size: 11px; font-weight: 800; color: #b3202e; }
+
+  /* My team's statistics: centred and tighter */
+  #s-stats { gap: 6px; text-align: center; line-height: 1.2; }
+  #s-stats .card { padding: 13px 8px 7px; text-align: center; }
+  #s-stats .card.row { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #s-stats h1 { font-size: clamp(26px, 8vw, 36px); line-height: 1.05; margin: 0; }
+  #s-stats h2 { font-size: 18px; line-height: 1.15; }
+  #s-stats .lede { margin: 0; line-height: 1.15; }
+  #s-stats .note { margin: 1px 0 4px; line-height: 1.2; }
+  #s-stats .live { display: block; margin: 1px 0 0; line-height: 1.2; }
+  #s-stats .live::before { display: inline-block; margin-right: 8px; }
+  #s-stats .tiles { grid-template-columns: 1fr 1fr; gap: 4px 6px; margin-top: 4px !important; }
+  #s-stats p.label, #s-stats p.small { line-height: 1.2; margin: 0; }
+  #s-stats .val { font-size: 20px; line-height: 1.1; margin: 0; }
+  #s-stats .big { font-size: 24px; line-height: 1.05; margin: 0; }
+  #s-stats table.t th { padding: 2px 3px; }
+  #s-stats table.t td { padding: 2px 3px; line-height: 1.2; }
+  #s-stats .btn { padding-top: 8px; padding-bottom: 8px; }
+  #s-stats #st-players { font-size: 12.5px; }
+  #s-stats .linkbtn { padding-top: 2px; padding-bottom: 2px; }
 </style>
 </head>
 <body>
@@ -170,6 +245,10 @@
       <p class="label">Your passcode</p>
       <p class="big ink" id="st-code">—</p>
       <p class="small">Keep it to yourself. It's how you see your scores.</p>
+    </div>
+    <div class="card row">
+      <div><h2>Game Schedule</h2><p class="note" style="margin-bottom: 0;">See who plays whom in each round.</p></div>
+      <button class="btn green" id="go-schedule" type="button">📅 Game Schedule →</button>
     </div>
     <div class="card row" id="sk-card" hidden="">
       <div><h2>Scorekeeper</h2><p class="note" style="margin-bottom: 0;">You're a scorekeeper. Enter teams' round scores and wins or losses.</p></div>
@@ -278,6 +357,38 @@
     <p class="note" style="text-align: center;">Standing is per team within its category, by win percentage. If teams have the same percentage, the one with more total points ranks higher. Teams tied on both share a standing.</p>
   </section>
 
+  <!-- Screen 5: game schedule -->
+  <section class="screen" id="s-sched" hidden="">
+    <div class="topbar"><button class="btn green" id="sched-back" type="button">← Back to My team's statistics</button></div>
+    <header>
+      <p class="eyebrow">Christmas pickleball tournament</p>
+      <h1 class="xmas">ARPG Game Schedule</h1>
+      <p class="lede">6 rounds on 6 courts. Tap a category to jump to its matches.</p>
+    </header>
+    <nav class="gs-nav" aria-label="Categories"><button class="gs-jump gs-w" type="button" data-target="gs-cat-w"><span aria-hidden="true">♀</span> Women's</button><button class="gs-jump gs-m" type="button" data-target="gs-cat-m"><span aria-hidden="true">♂</span> Men's</button><button class="gs-jump gs-x" type="button" data-target="gs-cat-x"><span aria-hidden="true">⚥</span> Mixed</button></nav>
+    <div class="card gs-cat gs-w" id="gs-cat-w" data-cat="Women's">
+      <h2>♀ Women's</h2>
+      <p class="note">4 teams, two matches a round on Courts 4 and 5. Rounds 4–6 repeat Rounds 1–3.</p>
+      <div class="gs-tabs" role="group" aria-label="Women's round"><button class="gs-tab" type="button" data-round="1" aria-pressed="true">Round 1</button><button class="gs-tab" type="button" data-round="2" aria-pressed="false">Round 2</button><button class="gs-tab" type="button" data-round="3" aria-pressed="false">Round 3</button><button class="gs-tab" type="button" data-round="4" aria-pressed="false">Round 4</button><button class="gs-tab" type="button" data-round="5" aria-pressed="false">Round 5</button><button class="gs-tab" type="button" data-round="6" aria-pressed="false">Round 6</button></div>
+      <select class="gs-pick" aria-label="Highlight a Women's player"></select>
+      <div class="gs-courts"></div>
+    </div>
+    <div class="card gs-cat gs-m" id="gs-cat-m" data-cat="Men's">
+      <h2>♂ Men's</h2>
+      <p class="note">6 teams, three matches a round on Courts 1, 2 and 3. Round 6 is a rematch of Round 1.</p>
+      <div class="gs-tabs" role="group" aria-label="Men's round"><button class="gs-tab" type="button" data-round="1" aria-pressed="true">Round 1</button><button class="gs-tab" type="button" data-round="2" aria-pressed="false">Round 2</button><button class="gs-tab" type="button" data-round="3" aria-pressed="false">Round 3</button><button class="gs-tab" type="button" data-round="4" aria-pressed="false">Round 4</button><button class="gs-tab" type="button" data-round="5" aria-pressed="false">Round 5</button><button class="gs-tab" type="button" data-round="6" aria-pressed="false">Round 6</button></div>
+      <select class="gs-pick" aria-label="Highlight a Men's player"></select>
+      <div class="gs-courts"></div>
+    </div>
+    <div class="card gs-cat gs-x" id="gs-cat-x" data-cat="Mixed">
+      <h2>⚥ Mixed</h2>
+      <p class="note">3 teams on Court 6, one with a BYE each round. Rounds 4–6 repeat Rounds 1–3.</p>
+      <div class="gs-tabs" role="group" aria-label="Mixed round"><button class="gs-tab" type="button" data-round="1" aria-pressed="true">Round 1</button><button class="gs-tab" type="button" data-round="2" aria-pressed="false">Round 2</button><button class="gs-tab" type="button" data-round="3" aria-pressed="false">Round 3</button><button class="gs-tab" type="button" data-round="4" aria-pressed="false">Round 4</button><button class="gs-tab" type="button" data-round="5" aria-pressed="false">Round 5</button><button class="gs-tab" type="button" data-round="6" aria-pressed="false">Round 6</button></div>
+      <select class="gs-pick" aria-label="Highlight a Mixed player"></select>
+      <div class="gs-courts"></div>
+    </div>
+  </section>
+
   <p class="foot">Merry Christmas and good luck on the court!</p>
 </div>
 
@@ -310,7 +421,7 @@ const ACCESS = [{"hash": "a1e93f34271e6752df357f191a86f17f7aba8b3dc328536a5f8033
   const paint = (cat, ...ids) => ids.forEach((id) => { $(id).style.color = CAT_COLOR[cat] || ''; });
   const showMsg = (el, text, kind) => { el.textContent = text; el.className = 'msg ' + (kind || ''); el.hidden = !text; };
   const screen = (name) => {
-    ['login', 'stats', 'update', 'board'].forEach((s) => { $('s-' + s).hidden = s !== name; });
+    ['login', 'stats', 'update', 'board', 'sched'].forEach((s) => { $('s-' + s).hidden = s !== name; });
     window.scrollTo(0, 0);
   };
   const isSK = () => !!me && !!(access.find((a) => a.player === me.player) || {}).sk;
@@ -649,6 +760,54 @@ const ACCESS = [{"hash": "a1e93f34271e6752df357f191a86f17f7aba8b3dc328536a5f8033
     });
   };
 
+  // ---------- Game schedule ----------
+  const COURT1 = {"Men's": 1, "Women's": 4, 'Mixed': 6};
+  const gsState = {};
+  const gsEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const renderSchedule = () => {
+    document.querySelectorAll('.gs-cat').forEach((box) => {
+      const cat = box.dataset.cat, st = (gsState[cat] = gsState[cat] || {round: 1, player: ''});
+      const list = catTeams(cat);
+      const pick = box.querySelector('.gs-pick');
+      pick.replaceChildren(new Option('Highlight a player…', ''), ...list.flatMap((t) => t.players.map((p) => label(p))).sort().map((n) => new Option(n)));
+      pick.value = st.player;
+      const side = (team) => {
+        const d = gsEl('div', 'gs-team');
+        d.appendChild(gsEl('b', '', team.name));
+        team.players.forEach((p) => d.appendChild(gsEl('span', label(p) === st.player ? 'hl' : '', label(p))));
+        const g = teamGames(team)[st.round];
+        if (g) d.appendChild(gsEl('span', 'tag ' + (g.result === 'Win' ? 'win' : 'loss'), g.score + ' · ' + g.result));
+        return d;
+      };
+      const mine = (ts) => !st.player || ts.some((t) => t.players.some((p) => label(p) === st.player));
+      const wrap = box.querySelector('.gs-courts'); wrap.replaceChildren();
+      const playing = new Set();
+      SCHED[cat][st.round].forEach(([a, b], i) => {
+        const A = list[a - 1], B = list[b - 1]; if (!A || !B) return;
+        playing.add(A); playing.add(B);
+        const c = gsEl('div', 'gs-court' + (mine([A, B]) ? '' : ' dim'));
+        c.append(gsEl('h3', '', 'Court ' + (COURT1[cat] + i)), side(A), gsEl('div', 'gs-vs', 'VS'), side(B));
+        wrap.appendChild(c);
+      });
+      list.filter((t) => !playing.has(t)).forEach((t) => {
+        const c = gsEl('div', 'gs-court' + (mine([t]) ? '' : ' dim'));
+        c.append(gsEl('h3', '', 'BYE'), side(t), gsEl('p', 'small', 'No match this round'));
+        wrap.appendChild(c);
+      });
+    });
+  };
+  document.querySelectorAll('.gs-cat').forEach((box) => {
+    box.querySelectorAll('.gs-tab').forEach((b) => b.addEventListener('click', () => {
+      gsState[box.dataset.cat].round = Number(b.dataset.round);
+      box.querySelectorAll('.gs-tab').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderSchedule();
+    }));
+    box.querySelector('.gs-pick').addEventListener('change', (e) => { gsState[box.dataset.cat].player = e.target.value; renderSchedule(); });
+  });
+  document.querySelectorAll('.gs-jump').forEach((b) => b.addEventListener('click', () => $(b.dataset.target).scrollIntoView({behavior: 'smooth', block: 'start'})));
+  $('go-schedule').addEventListener('click', () => { renderSchedule(); screen('sched'); });
+  $('sched-back').addEventListener('click', () => { renderStats(); screen('stats'); });
+
   // ---------- Start ----------
   roster = ROSTER; access = ACCESS;
   roster.forEach((p) => byNum.set(p.player, p));
@@ -666,7 +825,7 @@ const ACCESS = [{"hash": "a1e93f34271e6752df357f191a86f17f7aba8b3dc328536a5f8033
   else if (/^\d{4}$/.test(loadCode())) login(loadCode(), true);
   db.collection('entries').limit(1000).onSnapshot((snap) => {
     entries = snap.docs.map((d) => d.data());
-    updateRounds(); renderStats(); renderLog(); renderBoard();
+    updateRounds(); renderStats(); renderLog(); renderBoard(); renderSchedule();
   }, () => { $('blocked').hidden = false; });
 })();
 </script>
