@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARPG Christmas Pickleball Tournament</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=Inter:wght@400;500;600;800&family=Mountains+of+Christmas:wght@700&display=swap">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+  :root {
+    --ground: #0f3b25; --ground-2: #2a6e47; --paper: #fffdf7; --paper-2: #fbf6ea; --ink: #2b1d14; --muted: #6b5a4a;
+    --line: #eadfcb; --red: #b3202e; --red-dk: #8f1824; --green: #1f6b40; --green-dk: #134a2b; --gold: #d4a62a; --snow: #fdf8ee;
+    --display: "Fraunces", Georgia, "Times New Roman", serif;
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark; box-sizing: border-box;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  [hidden] { display: none !important; }
+  html, body { background: var(--ground); }
+  body { color: var(--snow); font-family: var(--body); font-size: 15px; line-height: 1.5; margin: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+  .app { position: relative; overflow: hidden; isolation: isolate; max-width: 44rem; margin: 0 auto; display: grid; gap: 18px;
+    padding: 18px 18px 26px; border-radius: 18px;
+    background: radial-gradient(120% 80% at 50% 0%, var(--ground-2) 0%, #12432b 55%, #0a2a1a 100%);
+    box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 7px #0a2a1a, inset 0 0 0 9px rgba(212,166,42,.5); }
+  .app > :not(.ps-snow) { position: relative; z-index: 1; }
+  .screen { display: grid; gap: 18px; min-width: 0; }
+  .ps-garland { display: flex; justify-content: space-around; align-items: flex-start; margin: -18px -8px 0; height: 4.5rem; border-top: 3px solid #2f7a4f; }
+  .ps-orn { width: 1.75rem; transform-origin: 50% 0; }
+  .ps-orn svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ps-snow { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .ps-snow span { position: absolute; top: -1.5rem; left: var(--x); color: rgba(255,255,255,.85); font-size: var(--s); opacity: .8; }
+  header { text-align: center; }
+  .eyebrow { margin: 0 0 4px; color: var(--gold); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 7vw, 40px); line-height: 1.08; margin: 0; color: #fff; text-wrap: balance; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  h1.xmas { font-family: 'Mountains of Christmas', Georgia, serif; font-weight: 700; font-size: clamp(36px, 7vw, 52px); line-height: 1.05; }
+  #st-players, #f-team-players, #f-opp-players, #ts-sub { font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+  #st-team, #f-opp, #ts-name, #st-cat, #st-total, #ts-total { font-family: var(--body) !important; font-size: 17px !important; font-weight: 600; line-height: 1.35; }
+  #f-team { font-weight: 600; font-size: 17px; }
+  @media (max-width: 420px) { #f-team-players, #f-opp-players, #f-opp, #f-team { font-size: 15px !important; } }
+  .lede { margin: 6px 0 0; color: rgba(253,248,238,.82); }
+  .live { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--gold); }
+  .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #5fd38d; box-shadow: 0 0 0 3px rgba(95,211,141,.25); }
+  .card { position: relative; overflow: hidden; background: var(--paper); color: var(--ink); border-radius: 14px; padding: 26px 20px 20px; box-shadow: 0 10px 24px rgba(0,0,0,.28); min-width: 0; }
+  .card::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #fff 10px 20px); }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 20px; margin: 0; color: var(--green); }
+  .note { margin: 4px 0 14px; color: var(--muted); font-size: 13px; }
+  .label { margin: 0; font-size: 12px; color: var(--muted); }
+  .small { color: var(--muted); font-size: 12px; }
+  .big { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.1; margin: 4px 0 0; font-variant-numeric: tabular-nums; color: var(--red); overflow-wrap: anywhere; }
+  .big.gold { color: var(--gold); } .big.ink { color: var(--ink); letter-spacing: .12em; }
+  .val { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.15; margin: 4px 0 0; color: var(--ink); overflow-wrap: anywhere; }
+  .val.green { color: var(--green); }
+  .tiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+  .pair { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  label.f { display: grid; gap: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  input, select { font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 9px 10px; min-width: 0; }
+  input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid rgba(212,166,42,.6); outline-offset: 2px; }
+  .code { width: 8.5rem; text-align: center; letter-spacing: .3em; font-size: 22px; border-color: var(--gold); }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid .wide { grid-column: 1 / -1; }
+  .seg { display: flex; gap: 8px; }
+  .seg button { flex: 1; font: inherit; font-weight: 600; padding: 9px 0; border-radius: 10px; border: 2px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
+  .seg button[aria-pressed="true"].win { background: var(--green); border-color: var(--green); color: #fff; }
+  .seg button[aria-pressed="true"].loss { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn { font: inherit; font-weight: 600; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--red); color: #fff; cursor: pointer; box-shadow: 0 3px 0 var(--red-dk); text-decoration: none; display: inline-block; }
+  .btn:hover { background: var(--red-dk); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.green { background: var(--green); box-shadow: 0 3px 0 var(--green-dk); }
+  .btn.green:hover { background: #185a35; }
+  .linkbtn { font: inherit; font-size: 13px; background: none; border: 0; padding: 0; color: rgba(253,248,238,.85); text-decoration: underline; cursor: pointer; }
+  .msg { margin: 10px 0 0; font-size: 13px; }
+  .msg.bad { color: var(--red); }
+  .msg.ok { color: var(--green); font-weight: 600; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .scroll { overflow-x: auto; }
+  #board-cats { display: grid; gap: 18px; min-width: 0; }
+  #s-board > .live, #s-board > .note, #board-cats > .small { color: rgba(253,248,238,.85); justify-self: center; text-align: center; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  table.t th { text-align: right; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  table.t td { text-align: right; padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.t .l { text-align: left; }
+  table.t tbody tr:nth-child(even) td { background: var(--paper-2); }
+  table.t tfoot td { font-weight: 600; border-bottom: 0; color: var(--red); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; color: #fff; }
+  .tag.win { background: var(--green); } .tag.loss { background: var(--red); }
+  .empty { color: var(--muted); font-size: 13px; margin: 0; }
+  .bye-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff4d6; border: 1px solid var(--gold); color: var(--ink); font-size: 14px; }
+  .foot { margin: 0; text-align: center; color: var(--gold); font-family: 'Mountains of Christmas', Georgia, serif; font-size: 22px; }
+  .status { text-align: center; }
+  .matchup { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: stretch; }
+  .side { display: grid; align-content: start; gap: 4px; min-width: 0; background: var(--paper-2); border: 2px solid var(--line); border-radius: 12px; padding: 10px; }
+  .side.opp { border-color: var(--gold); }
+  .side select { width: 100%; }
+  .side input.sc { width: 100%; text-align: center; font-size: 24px; font-weight: 600; border-color: var(--gold); padding: 6px; }
+  .side .sc-lab { margin-top: 6px; }
+  .side .val { font-size: 20px; margin: 0; }
+  .side .small { margin: 0; overflow-wrap: anywhere; }
+  .vs-badge { align-self: center; font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #fff; background: var(--red); border-radius: 999px; padding: 4px 9px; }
+  @media (max-width: 420px) { .side { padding: 8px; } .side .val { font-size: 17px; } .side select { font-size: 15px; padding: 8px 6px; } .grid { grid-template-columns: 1fr; } .big { font-size: 30px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .ps-snow span { animation: ps-fall var(--d) linear var(--w) infinite; }
+    .ps-orn { animation: ps-swing 3.2s ease-in-out infinite alternate; }
+    .ps-orn:nth-child(even) { animation-delay: -1.6s; }
+    @keyframes ps-fall { from { transform: translate(0, 0) rotate(0); } to { transform: translate(1.5rem, 60rem) rotate(200deg); } }
+    @keyframes ps-swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="ps-snow" aria-hidden="true" id="snow"><span style="--x:2%;--s:10px;--d:9s;--w:-0s">❄</span><span style="--x:39%;--s:17px;--d:14s;--w:-3s">•</span><span style="--x:76%;--s:14px;--d:10s;--w:-6s">✻</span><span style="--x:17%;--s:11px;--d:15s;--w:-9s">❄</span><span style="--x:54%;--s:18px;--d:11s;--w:-12s">•</span><span style="--x:91%;--s:15px;--d:16s;--w:-0s">✻</span><span style="--x:32%;--s:12px;--d:12s;--w:-3s">❄</span><span style="--x:69%;--s:19px;--d:17s;--w:-6s">•</span><span style="--x:10%;--s:16px;--d:13s;--w:-9s">✻</span><span style="--x:47%;--s:13px;--d:9s;--w:-12s">❄</span><span style="--x:84%;--s:10px;--d:14s;--w:-0s">•</span><span style="--x:25%;--s:17px;--d:10s;--w:-3s">✻</span><span style="--x:62%;--s:14px;--d:15s;--w:-6s">❄</span><span style="--x:3%;--s:11px;--d:11s;--w:-9s">•</span><span style="--x:40%;--s:18px;--d:16s;--w:-12s">✻</span><span style="--x:77%;--s:15px;--d:12s;--w:-0s">❄</span><span style="--x:18%;--s:12px;--d:17s;--w:-3s">•</span><span style="--x:55%;--s:19px;--d:13s;--w:-6s">✻</span><span style="--x:92%;--s:16px;--d:9s;--w:-9s">❄</span><span style="--x:33%;--s:13px;--d:14s;--w:-12s">•</span><span style="--x:70%;--s:10px;--d:10s;--w:-0s">✻</span><span style="--x:11%;--s:17px;--d:15s;--w:-3s">❄</span></div>
+  <div class="ps-garland" aria-hidden="true" id="garland"><div class="ps-orn"><svg viewBox="0 0 28 34"><line x1="14" y1="0" x2="14" y2="10" stroke="#d4a62a"></line><rect x="10" y="6" width="8" height="6" rx="1" fill="#d4a62a"></rect><circle cx="14" cy="22" r="12" fill="#b3202e"></circle><path d="M3 20 q11 5 22 0" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"></path><circle cx="9" cy="17" r="3" fill="rgba(255,255,255,.45)"></circle></svg></div><div class="ps-orn"><svg viewBox="0 0 28 45"><line x1="14" y1="0" x2="14" y2="21" stroke="#d4a62a"></line><rect x="10" y="17" width="8" height="6" rx="1" fill="#d4a62a"></rect><circle cx="14" cy="33" r="12" fill="#d4a62a"></circle><path d="M3 31 q11 5 22 0" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"></path><circle cx="9" cy="28" r="3" fill="rgba(255,255,255,.45)"></circle></svg></div><div class="ps-orn"><svg viewBox="0 0 28 56"><line x1="14" y1="0" x2="14" y2="32" stroke="#d4a62a"></line><rect x="10" y="28" width="8" height="6" rx="1" fill="#d4a62a"></rect><circle cx="14" cy="44" r="12" fill="#2f8a57"></circle><path d="M3 42 q11 5 22 0" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"></path><circle cx="9" cy="39" r="3" fill="rgba(255,255,255,.45)"></circle></svg></div><div class="ps-orn"><svg viewBox="0 0 28 41"><line x1="14" y1="0" x2="14" y2="17" stroke="#d4a62a"></line><rect x="10" y="13" width="8" height="6" rx="1" fill="#d4a62a"></rect><circle cx="14" cy="29" r="12" fill="#e8d84a"></circle><path d="M3 27 q11 5 22 0" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"></path><circle cx="9" cy="24" r="3" fill="rgba(255,255,255,.45)"></circle></svg></div><div class="ps-orn"><svg viewBox="0 0 28 52"><line x1="14" y1="0" x2="14" y2="28" stroke="#d4a62a"></line><rect x="10" y="24" width="8" height="6" rx="1" fill="#d4a62a"></rect><circle cx="14" cy="40" r="12" fill="#b3202e"></circle><path d="M3 38 q11 5 22 0" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"></path><circle cx="9" cy="35" r="3" fill="rgba(255,255,255,.45)"></circle></svg></div><div class="ps-orn"><svg viewBox="0 0 28 37"><line x1="14" y1="0" x2="14" y2="13" stroke="#d4a62a"></line><rect x="10" y="9" width="8" height="6" rx="1" fill="#d4a62a"></rect><circle cx="14" cy="25" r="12" fill="#d4a62a"></circle><path d="M3 23 q11 5 22 0" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"></path><circle cx="9" cy="20" r="3" fill="rgba(255,255,255,.45)"></circle></svg></div><div class="ps-orn"><svg viewBox="0 0 28 48"><line x1="14" y1="0" x2="14" y2="24" stroke="#d4a62a"></line><rect x="10" y="20" width="8" height="6" rx="1" fill="#d4a62a"></rect><circle cx="14" cy="36" r="12" fill="#2f8a57"></circle><path d="M3 34 q11 5 22 0" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"></path><circle cx="9" cy="31" r="3" fill="rgba(255,255,255,.45)"></circle></svg></div><div class="ps-orn"><svg viewBox="0 0 28 59"><line x1="14" y1="0" x2="14" y2="35" stroke="#d4a62a"></line><rect x="10" y="31" width="8" height="6" rx="1" fill="#d4a62a"></rect><circle cx="14" cy="47" r="12" fill="#e8d84a"></circle><path d="M3 45 q11 5 22 0" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"></path><circle cx="9" cy="42" r="3" fill="rgba(255,255,255,.45)"></circle></svg></div></div>
+
+  <section class="card status" id="blocked" hidden="">
+    <h2>The scoreboard can't load right now</h2>
+    <p class="note" id="blocked-text">Check your internet connection, then reload this page.</p>
+    <button class="btn" type="button" onclick="location.reload()">↻ Reload page</button>
+  </section>
+
+  <!-- Screen 1: passcode login -->
+  <section class="screen" id="s-login">
+    <header>
+      <p class="eyebrow">Christmas pickleball tournament</p>
+      <h1 class="xmas">ARPG player login</h1>
+      <p class="lede">Enter your passcode to see your team's statistics.</p>
+    </header>
+    <div class="card">
+      <h2>Your 4-digit passcode</h2>
+      <p class="note">Your scores appear as soon as a scorekeeper enters them.</p>
+      <div class="row" style="justify-content: flex-start;">
+        <input class="code" id="login-code" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Your 4-digit passcode">
+        <button class="btn" id="login-go" type="button">🎁 Show my scores</button>
+      </div>
+      <p class="msg " id="login-msg" hidden=""></p>
+    </div>
+  </section>
+
+  <!-- Screen 2: my team's statistics -->
+  <section class="screen" id="s-stats" hidden="">
+    <header>
+      <p class="eyebrow">Christmas pickleball tournament</p>
+      <h1 class="xmas">Welcome, <span id="w-name"></span></h1>
+      <p class="lede">You're logged in.</p>
+    </header>
+    <div class="card">
+      <h2>My team's statistics</h2>
+      <p class="live" style="color: var(--green);">Live: new scores appear as soon as they're entered</p>
+      <div class="tiles" style="margin-top: 12px;">
+        <div><p class="label">Team</p><p class="val green" id="st-team">—</p><p class="small" id="st-players"></p></div>
+        <div><p class="label">Category</p><p class="val" id="st-cat">—</p></div>
+        <div><p class="label">Total score</p><p class="big" id="st-total">—</p></div>
+        <div><p class="label">Standing in category</p><p class="big gold" id="st-stand">—</p><p class="small" id="st-record">No games played yet</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Games</h2>
+      <p class="note">Your team's result in each round. Pct is your win percentage so far.</p>
+      <div class="scroll">
+        <table class="t">
+          <thead><tr><th class="l">Game</th><th class="l">Opponent</th><th>Score</th><th class="l">Win/Loss</th><th>Pct</th></tr></thead>
+          <tbody id="st-body"></tbody>
+          <tfoot><tr><td class="l">Total</td><td></td><td id="st-foot">—</td><td></td><td id="st-foot-pct"></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <p class="label">Your passcode</p>
+      <p class="big ink" id="st-code">—</p>
+      <p class="small">Keep it to yourself. It's how you see your scores.</p>
+    </div>
+    <div class="card row" id="sk-card" hidden="">
+      <div><h2>Scorekeeper</h2><p class="note" style="margin-bottom: 0;">You're a scorekeeper. Enter teams' round scores and wins or losses.</p></div>
+      <div class="row" style="justify-content: flex-start;">
+        <button class="btn" id="go-update" type="button">✏️ Update Score →</button>
+        <button class="btn green" id="go-board" type="button">🏆 Tournament Scoreboard →</button>
+      </div>
+    </div>
+    <div style="text-align: center;"><button class="linkbtn" id="logout" type="button">Log out / enter a different passcode</button></div>
+  </section>
+
+  <!-- Screen 3: enter a score (scorekeepers only) -->
+  <section class="screen" id="s-update" hidden="">
+    <div class="topbar"><button class="btn green" id="back-stats" type="button">← Back to My team's statistics</button><button class="btn green" id="upd-board" type="button">🏆 Tournament Scoreboard →</button></div>
+    <header>
+      <p class="eyebrow">Christmas pickleball tournament</p>
+      <h1>Update Score</h1>
+      <p class="lede">Enter each team's score and result after every round.</p>
+    </header>
+    <div class="card">
+      <div class="row"><span class="small">Scorekeeper</span></div>
+      <p class="val" id="sk-name" style="font-size: 20px; margin-top: 0;"></p>
+      <h2 style="margin-top: 14px;">Enter a score</h2>
+      <p class="note">The score counts for both players on the team. Rounds are entered in order.</p>
+      <form id="score-form" class="grid" novalidate="">
+        <div class="wide matchup">
+          <div class="side">
+            <label class="f" for="f-team">Team</label>
+            <select id="f-team" required=""><option value="">Choose a team…</option><optgroup label="Men's"><option value="men-1">Men 1</option><option value="men-2">Men 2</option><option value="men-3">Men 3</option><option value="men-4">Men 4</option><option value="men-5">Men 5</option><option value="men-6">Men 6</option></optgroup><optgroup label="Women's"><option value="women-1">Women 1</option><option value="women-2">Women 2</option><option value="women-3">Women 3</option><option value="women-4">Women 4</option></optgroup><optgroup label="Mixed"><option value="mixed-1">Mixed 1</option><option value="mixed-2">Mixed 2</option><option value="mixed-3">Mixed 3</option></optgroup></select>
+            <p class="small" id="f-team-players"></p>
+            <label class="f sc-lab" id="f-score-wrap">Score
+              <input id="f-score" class="sc" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="" placeholder="0" required="">
+            </label>
+          </div>
+          <span class="vs-badge" aria-hidden="true">VS</span>
+          <div class="side opp" id="f-opp-box">
+            <span class="f" style="font-size: 13px; font-weight: 500; color: var(--muted);">Opponent team</span>
+            <p class="val" id="f-opp">—</p>
+            <p class="small" id="f-opp-players">Pick a team to see its opponent.</p>
+            <label class="f sc-lab" id="f-oscore-wrap" hidden="">Opponent score
+              <input id="f-oscore" class="sc" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="" placeholder="0">
+            </label>
+          </div>
+        </div>
+        <label class="f wide">Round number
+          <select id="f-round" required="">
+            <option value="1">Round 1</option><option value="2" disabled="">Round 2 (not yet)</option><option value="3" disabled="">Round 3 (not yet)</option>
+            <option value="4" disabled="">Round 4 (not yet)</option><option value="5" disabled="">Round 5 (not yet)</option><option value="6" disabled="">Round 6 (not yet)</option>
+          </select>
+        </label>
+        <p class="small wide" id="f-round-note" hidden="" style="margin: -4px 0 0;">Only this team's next round can be picked. To fix an earlier score, ask the organizer.</p>
+        <p class="wide bye-note" id="f-bye" hidden=""></p>
+        <div class="wide" role="group" aria-label="Result" id="f-result-wrap">
+          <span class="small">Result for the team on the left (set automatically from the two scores; tap to change)</span>
+          <div class="seg" style="margin-top: 4px;">
+            <button type="button" class="win" id="f-win" aria-pressed="false">Win</button>
+            <button type="button" class="loss" id="f-loss" aria-pressed="false">Loss</button>
+          </div>
+        </div>
+        <div class="wide" id="f-save-wrap"><button class="btn" id="f-save" type="submit">Save score</button></div>
+      </form>
+      <p class="msg" id="form-msg" hidden=""></p>
+    </div>
+    <div class="card" id="ts-card">
+      <h2>Team's scores</h2>
+      <p class="empty" id="ts-empty">Pick a team in the Team menu above to see its scores.</p>
+      <div id="ts-wrap" hidden="">
+        <p class="val green" id="ts-name" style="font-size: 22px;"></p>
+        <p class="small" id="ts-sub" style="margin: 2px 0 12px;"></p>
+        <div class="pair" style="margin-bottom: 12px;">
+          <div><p class="label">Total score</p><p class="big" id="ts-total">—</p></div>
+          <div><p class="label">Record</p><p class="big gold" id="ts-record">—</p></div>
+        </div>
+        <div class="scroll">
+          <table class="t">
+            <thead><tr><th class="l">Round</th><th class="l">Opponent</th><th>Score</th><th class="l">Result</th></tr></thead>
+            <tbody id="ts-body"></tbody>
+            <tfoot><tr><td class="l">Total</td><td></td><td id="ts-foot">—</td><td></td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Scores entered</h2>
+      <p class="note">The newest first. Players see them on their statistics right away.</p>
+      <p class="empty" id="log-empty">No scores entered yet. Saved scores will show here.</p>
+      <div class="scroll">
+        <table class="t" id="log" hidden="">
+          <thead><tr><th class="l">Round</th><th class="l">Team</th><th class="l">Opponent</th><th>Score</th><th class="l">Result</th><th class="l">Entered by</th></tr></thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 4: full scoreboard (scorekeepers only) -->
+  <section class="screen" id="s-board" hidden="">
+    <div class="topbar"><button class="btn green" id="board-back" type="button">← Back to My team's statistics</button><button class="btn" id="board-update" type="button">✏️ Update Score →</button></div>
+    <header>
+      <p class="eyebrow">Christmas pickleball tournament</p>
+      <h1>Tournament Scoreboard</h1>
+      <p class="lede">Every team's scores, totals and standing, for scorekeepers only.</p>
+    </header>
+    <p class="live">Live: new scores appear as soon as they're saved</p>
+    <div id="board-cats"></div>
+    <p class="note" style="text-align: center;">Standing is per team within its category, by win percentage. If teams have the same percentage, the one with more total points ranks higher. Teams tied on both share a standing.</p>
+  </section>
+
+  <p class="foot">Merry Christmas and good luck on the court!</p>
+</div>
+
+<script>
+// ---------- Settings ----------
+const FIREBASE_CONFIG = {"apiKey": "AIzaSyC1zDDq_1_Vpj3Zuw1Vu1URIn-wh5vDU3k", "authDomain": "arpg-tournament.firebaseapp.com", "projectId": "arpg-tournament", "storageBucket": "arpg-tournament.firebasestorage.app", "messagingSenderId": "1071750294451", "appId": "1:1071750294451:web:7f698ea944205550f439c6"};
+const ROSTER = [{"category": "Men's", "name": "Dusty", "player": 1, "team": "Men 1"}, {"category": "Men's", "name": "Ron", "player": 2, "team": "Men 1"}, {"category": "Men's", "name": "Marc", "player": 3, "team": "Men 2"}, {"category": "Men's", "name": "Murray", "player": 4, "team": "Men 2"}, {"category": "Men's", "name": "Bob", "player": 5, "team": "Men 3"}, {"category": "Men's", "name": "Ted", "player": 6, "team": "Men 3"}, {"category": "Men's", "name": "Frank", "player": 7, "team": "Men 4"}, {"category": "Men's", "name": "Joe", "player": 8, "team": "Men 4"}, {"category": "Men's", "name": "Steve B", "player": 9, "team": "Men 5"}, {"category": "Men's", "name": "Steve w", "player": 10, "team": "Men 5"}, {"category": "Women's", "name": "Carol", "player": 11, "team": "Women 1"}, {"category": "Women's", "name": "Cheryl", "player": 12, "team": "Women 1"}, {"category": "Women's", "name": "Susie", "player": 13, "team": "Women 2"}, {"category": "Women's", "name": "Jane", "player": 14, "team": "Women 2"}, {"category": "Women's", "name": "Patty", "player": 15, "team": "Women 3"}, {"category": "Women's", "name": "Beth", "player": 16, "team": "Women 3"}, {"category": "Mixed", "name": "Linda", "player": 17, "team": "Mixed 1"}, {"category": "Mixed", "name": "Chris", "player": 18, "team": "Mixed 1"}, {"category": "Mixed", "name": "Cynthia", "player": 19, "team": "Mixed 2"}, {"category": "Mixed", "name": "Lonnie", "player": 20, "team": "Mixed 2"}, {"category": "Mixed", "name": "Janet", "player": 21, "team": "Mixed 3"}, {"category": "Mixed", "name": "Paul", "player": 22, "team": "Mixed 3"}, {"category": "Men's", "name": "Corey", "player": 23, "team": "Men 6"}, {"category": "Men's", "name": "Alex", "player": 24, "team": "Men 6"}, {"category": "Women's", "name": "Amy", "player": 25, "team": "Women 4"}, {"category": "Women's", "name": "Bertha", "player": 26, "team": "Women 4"}];
+const ACCESS = [{"hash": "a1e93f34271e6752df357f191a86f17f7aba8b3dc328536a5f80331f6c03a959", "player": 1, "sk": false}, {"hash": "6fd9a41894eeed8dedf16dc3b69bcebf5a4e84025aee0ad74ad683353c9310b3", "player": 2, "sk": false}, {"hash": "fbd7e6d85ff9f6db705d020190f030177821ab1c553a38aec50caf063ef241e1", "player": 3, "sk": true}, {"hash": "f525eef4f03ab81983392564bc44fea01267b8cd44fc5fd45f1974cb9a6bcd46", "player": 4, "sk": true}, {"hash": "e4dcce8e6a465149a2b5bf617971ae1b0cc8c178afd88e015abed107dff53255", "player": 5, "sk": false}, {"hash": "f7bb120e80490b714177ebaeff95174a418361c9755298461be85ae2367a6edc", "player": 6, "sk": false}, {"hash": "3a28f6e9ebd542cead9560706a008eb448c4135b14abd02f98b5c0f7c69bd774", "player": 7, "sk": false}, {"hash": "a7c24c0bcfeeaa0ca9751a639c0606083df9faba7faa9ecfef9ba2342f4e5a0f", "player": 8, "sk": false}, {"hash": "1ed518556c45c6456f712e7974313f88121f9ff997e344242af991fd24bba302", "player": 9, "sk": true}, {"hash": "ba60a05324e37884704580e5a1bb4babe0dd0f947164ec11962e7f8aa61898b1", "player": 10, "sk": false}, {"hash": "234c8272513622f1422943145456a85cc557a7c67cdaf73a122a494e3324e6da", "player": 11, "sk": false}, {"hash": "479f8ec909fe2e84ad23cb8a55e3fc41bc84659e81be514db4b989a89a9bd2a0", "player": 12, "sk": false}, {"hash": "29d81222499744abe231edcd5fbdc205ce4da0fde8314ff15a83a88874ecb665", "player": 13, "sk": false}, {"hash": "44313a51f457afd48ad52fe8839cbf409da09c4c8ee84afac9030612ea42c502", "player": 14, "sk": false}, {"hash": "c966f403ce929095c4f40667927fcdffd63b17dc4bd97bc0e88a17708f51bae2", "player": 15, "sk": false}, {"hash": "13bc85f94950afcd9df5ac0d49b0e964d8045750316f393bcb5a53edd08a71da", "player": 16, "sk": false}, {"hash": "0f9305fb9daaca6e97608d3bdcf8961b59b080bdffe35613e1deade56823785f", "player": 17, "sk": true}, {"hash": "c304a87b43ab7ab9410ebf60b538c971e300a04507de94b8053ff24167a8f2f1", "player": 18, "sk": false}, {"hash": "223047a017532bfb494d7140868a9b79348d9c1dbe190124c99fb130e829c177", "player": 19, "sk": false}, {"hash": "479de61e68a1f232b16498c726ae6afb6de766da18472e8fcbc4bcc5eb153d8b", "player": 20, "sk": false}, {"hash": "6f6a4e56098cfd9af29e3ae549503b370211a4e94421457fe4cfd39a38a1fa08", "player": 21, "sk": false}, {"hash": "5f9e3d4a0fa6f44a726c146ead2a301eb4026ae67b06cc5971210e5d749762b0", "player": 22, "sk": false}, {"hash": "94acb90928ab3cde68a191a7b8b9f8904bf1c0c3465a12ca452c1d377c65d439", "player": 23, "sk": false}, {"hash": "23adf0dede5322e64b4276608273a706aaa6906a48b0824610772696cb3cce0e", "player": 24, "sk": false}, {"hash": "599fa5a8dc521d3f491cafcb65f2ddca35e5231cde6ed030dbefa1304ac111e5", "player": 25, "sk": false}, {"hash": "e001dad6f306c7ddb4c0662753355f15214ca8f3cfa19f8c215530c3ac7a3764", "player": 26, "sk": false}];
+
+// Decorations
+{
+  const flakes = ['❄', '•', '✻'];
+  document.getElementById('snow').innerHTML = Array.from({length: 22}, (_, i) => `<span style="--x:${(i * 37) % 96 + 2}%;--s:${10 + (i * 7) % 10}px;--d:${9 + (i * 5) % 9}s;--w:-${(i * 3) % 15}s">${flakes[i % 3]}</span>`).join('');
+  const cols = ['#b3202e', '#d4a62a', '#2f8a57', '#e8d84a'];
+  document.getElementById('garland').innerHTML = Array.from({length: 8}, (_, i) => { const L = 6 + (i * 11) % 26, c = cols[i % 4]; return `<div class="ps-orn"><svg viewBox="0 0 28 ${L + 28}"><line x1="14" y1="0" x2="14" y2="${L + 4}" stroke="#d4a62a"/><rect x="10" y="${L}" width="8" height="6" rx="1" fill="#d4a62a"/><circle cx="14" cy="${L + 16}" r="12" fill="${c}"/><path d="M3 ${L + 14} q11 5 22 0" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"/><circle cx="9" cy="${L + 11}" r="3" fill="rgba(255,255,255,.45)"/></svg></div>`; }).join('');
+}
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ROUNDS = [1, 2, 3, 4, 5, 6];
+  let db = null, roster = [], access = [], entries = [], me = null, myCode = '', result = '', teams = [], allDone = false;
+  const byNum = new Map();
+
+  const sha256 = async (text) => {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  };
+  const label = (p) => p ? (p.name || ('Player ' + p.player)) : '';
+  const CAT_COLOR = {"Men's": '#1f5fa8', "Women's": '#b0285e', 'Mixed': '#6b3fa0'};
+  const paint = (cat, ...ids) => ids.forEach((id) => { $(id).style.color = CAT_COLOR[cat] || ''; });
+  const showMsg = (el, text, kind) => { el.textContent = text; el.className = 'msg ' + (kind || ''); el.hidden = !text; };
+  const screen = (name) => {
+    ['login', 'stats', 'update', 'board'].forEach((s) => { $('s-' + s).hidden = s !== name; });
+    window.scrollTo(0, 0);
+  };
+  const isSK = () => !!me && !!(access.find((a) => a.player === me.player) || {}).sk;
+  const KEY = 'arpg-passcode';
+  const saveCode = (c) => { try { localStorage.setItem(KEY, c); } catch (_) {} };
+  const loadCode = () => { try { return localStorage.getItem(KEY) || ''; } catch (_) { return ''; } };
+  const forgetCode = () => { try { localStorage.removeItem(KEY); } catch (_) {} };
+
+  // ---------- Scores ----------
+  const playerGames = (num) => {
+    const g = {};
+    entries.forEach((e) => {
+      const players = Array.isArray(e.players) ? e.players : (e.player ? [e.player] : []);
+      if (players.includes(num) && ROUNDS.includes(Number(e.round))) g[Number(e.round)] = {score: Number(e.score), result: e.result, oppScore: e.oppScore};
+    });
+    return g;
+  };
+  const totalOf = (num) => { const g = playerGames(num); const ks = Object.keys(g); return ks.length ? ks.reduce((s, k) => s + g[k].score, 0) : null; };
+  const teamGames = (team) => {
+    const g = {};
+    entries.forEach((e) => { if (e.team === team.key && ROUNDS.includes(Number(e.round))) g[Number(e.round)] = e; });
+    return g;
+  };
+  const teamTotal = (team) => { const g = teamGames(team); const ks = Object.keys(g); return ks.length ? ks.reduce((s, k) => s + (Number(g[k].score) || 0), 0) : null; };
+  const teamPct = (team) => {
+    const g = teamGames(team), ks = Object.keys(g);
+    if (!ks.length) return null;
+    return ks.filter((k) => g[k].result === 'Win').length / ks.length;
+  };
+  const teamStanding = (team) => {
+    const pct = teamPct(team), tot = teamTotal(team); if (pct === null) return null;
+    const EPS = 1e-9;
+    return 1 + teams.filter((t) => {
+      if (t.category !== team.category) return false;
+      const p = teamPct(t); if (p === null) return false;
+      if (p > pct + EPS) return true;
+      return Math.abs(p - pct) <= EPS && (teamTotal(t) ?? -1) > tot;
+    }).length;
+  };
+  const CATS = ["Men's", "Women's", 'Mixed'];
+  const renderBoard = () => {
+    const wrap = $('board-cats'); if (!wrap) return;
+    wrap.replaceChildren();
+    CATS.forEach((cat) => {
+      const list = teams.filter((t) => t.category === cat).map((t) => ({t, total: teamTotal(t), stand: teamStanding(t), games: teamGames(t)}))
+        .sort((a, b) => (a.stand ?? 99) - (b.stand ?? 99) || a.t.name.localeCompare(b.t.name));
+      if (!list.length) return;
+      const card = document.createElement('div'); card.className = 'card';
+      const h = document.createElement('h2'); h.textContent = cat; h.style.color = CAT_COLOR[cat] || ''; card.appendChild(h);
+      const sc = document.createElement('div'); sc.className = 'scroll';
+      const tb = document.createElement('table'); tb.className = 't';
+      const hr = document.createElement('tr');
+      [['Standing', ''], ['Team', 'l'], ['Players', 'l'], ...ROUNDS.map((r) => ['R' + r, '']), ['Total', ''], ['W–L', ''], ['Pct', '']].forEach(([v, c]) => { const th = document.createElement('th'); th.textContent = v; if (c) th.className = c; hr.appendChild(th); });
+      const thead = document.createElement('thead'); thead.appendChild(hr); tb.appendChild(thead);
+      const body = document.createElement('tbody');
+      list.forEach(({t, total, stand, games}) => {
+        const tr = document.createElement('tr');
+        const cell = (v, c) => { const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.appendChild(td); return td; };
+        cell(stand ? String(stand) : '—'); cell(t.name, 'l'); cell(teamPlayers(t), 'l');
+        let w = 0, l = 0;
+        ROUNDS.forEach((r) => {
+          const g = games[r];
+          if (!g) { cell('—'); return; }
+          if (g.result === 'Win') w++; else l++;
+          const td = cell(String(g.score)); td.style.color = g.result === 'Win' ? 'var(--green)' : '#b3261e'; td.title = g.result;
+        });
+        const tt = cell(total === null ? '—' : String(total)); tt.style.fontWeight = '700';
+        cell(w + l ? w + '–' + l : '—');
+        const pc = cell(w + l ? Math.round(100 * w / (w + l)) + '%' : '—'); pc.style.fontWeight = '700';
+        body.appendChild(tr);
+      });
+      tb.appendChild(body); sc.appendChild(tb); card.appendChild(sc); wrap.appendChild(card);
+    });
+    const key = document.createElement('p'); key.className = 'small'; key.style.textAlign = 'center';
+    key.textContent = 'Round scores in green are wins, in red losses.';
+    if (wrap.children.length) wrap.appendChild(key);
+  };
+
+  const renderStats = () => {
+    if (!me) return;
+    $('w-name').textContent = label(byNum.get(me.player) || me);
+    $('sk-card').hidden = !isSK();
+    const p = byNum.get(me.player) || me;
+    const team = teams.find((t) => t.players.some((x) => x.player === me.player));
+    $('st-team').textContent = team ? team.name : (p.team || '—');
+    $('st-players').textContent = team ? 'Players: ' + teamPlayers(team) : '';
+    $('st-cat').textContent = p.category || '—';
+    paint(p.category, 'st-team', 'st-cat', 'st-total');
+    $('st-code').textContent = myCode;
+    const games = playerGames(me.player), total = totalOf(me.player);
+    $('st-total').textContent = total === null ? '—' : String(total);
+    $('st-foot').textContent = total === null ? '—' : String(total);
+    $('st-stand').textContent = total === null ? '—' : (team ? '#' + teamStanding(team) : '—');
+    let wins = 0, played = 0;
+    const body = $('st-body'); body.replaceChildren();
+    ROUNDS.forEach((r) => {
+      const g = games[r];
+      const opp = team ? oppLabel(team, r) : '—';
+      const tr = document.createElement('tr');
+      const cell = (text, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; };
+      cell('Game ' + r, 'l'); cell(opp, 'l');
+      if (g) {
+        played++; if (g.result === 'Win') wins++;
+        cell((g.oppScore === null || g.oppScore === undefined) ? String(g.score) : g.score + '–' + g.oppScore);
+        const td = cell('', 'l'); const t = document.createElement('span'); t.className = 'tag ' + (g.result === 'Win' ? 'win' : 'loss'); t.textContent = g.result; td.appendChild(t);
+        cell(Math.round(100 * wins / played) + '%');
+      } else { cell('—'); cell(opp === 'BYE' ? 'BYE' : 'Not played', 'l'); cell(''); }
+      body.appendChild(tr);
+    });
+    $('st-record').textContent = played ? wins + ' win' + (wins === 1 ? '' : 's') + ', ' + (played - wins) + ' loss' + (played - wins === 1 ? '' : 'es') : 'No games played yet';
+    $('st-foot-pct').textContent = played ? Math.round(100 * wins / played) + '%' : '';
+  };
+
+  // ---------- Login ----------
+  const openUpdate = () => {
+    if (!isSK()) return;
+    $('sk-name').textContent = label(byNum.get(me.player) || me) + ' · #' + me.player; updateRounds(); screen('update');
+  };
+  const openBoard = () => {
+    if (!isSK()) return;
+    renderBoard(); screen('board');
+  };
+  const login = async (code, quiet) => {
+    const msg = $('login-msg');
+    if (!/^\d{4}$/.test(code)) { showMsg(msg, 'Enter your 4-digit passcode.', 'bad'); return; }
+    const h = await sha256(code);
+    const hit = access.find((a) => a.hash === h);
+    if (!hit) { if (quiet) { forgetCode(); return; } showMsg(msg, "That passcode doesn't match a player. Check it and try again.", 'bad'); return; }
+    showMsg(msg, '');
+    me = byNum.get(hit.player) || {player: hit.player}; myCode = code; saveCode(code);
+    $('login-code').value = '';
+    renderStats();
+    screen('stats');
+  };
+  $('login-go').addEventListener('click', () => login($('login-code').value.trim()));
+  $('login-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') login($('login-code').value.trim()); });
+  $('logout').addEventListener('click', () => { me = null; myCode = ''; forgetCode(); screen('login'); $('login-code').focus(); });
+  $('go-update').addEventListener('click', openUpdate);
+  $('go-board').addEventListener('click', openBoard);
+  $('upd-board').addEventListener('click', openBoard);
+  $('board-back').addEventListener('click', () => { renderStats(); screen('stats'); });
+  $('board-update').addEventListener('click', openUpdate);
+  $('back-stats').addEventListener('click', () => { renderStats(); screen('stats'); });
+
+  // ---------- Score entry ----------
+  const teamKey = (name) => name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'team';
+  const buildTeams = () => {
+    const map = new Map();
+    roster.forEach((p) => {
+      const name = (p.team || '').trim(); if (!name) return;
+      const k = teamKey(name);
+      if (!map.has(k)) map.set(k, {key: k, name, category: p.category, players: []});
+      map.get(k).players.push(p);
+    });
+    teams = [...map.values()].sort((x, y) => x.name.localeCompare(y.name));
+  };
+  const teamPlayers = (t) => t.players.map((p) => label(p)).join(' & ');
+  const SCHED = {
+    "Men's": {1: [[1, 6], [2, 5], [3, 4]], 2: [[1, 5], [6, 4], [2, 3]], 3: [[1, 4], [5, 3], [6, 2]], 4: [[1, 3], [4, 2], [5, 6]], 5: [[1, 2], [3, 6], [4, 5]], 6: [[1, 6], [2, 5], [3, 4]]},
+    "Women's": {1: [[1, 4], [2, 3]], 2: [[1, 3], [4, 2]], 3: [[1, 2], [3, 4]], 4: [[1, 4], [2, 3]], 5: [[1, 3], [4, 2]], 6: [[1, 2], [3, 4]]},
+    'Mixed': {1: [[1, 2]], 2: [[1, 3]], 3: [[2, 3]], 4: [[1, 2]], 5: [[1, 3]], 6: [[2, 3]]}
+  };
+  const catTeams = (cat) => teams.filter((t) => t.category === cat)
+    .sort((a, b) => Math.min(...a.players.map((p) => p.player)) - Math.min(...b.players.map((p) => p.player)));
+  const opponentOf = (team, round) => {
+    if (!team || !SCHED[team.category] || !SCHED[team.category][round]) return undefined;
+    const list = catTeams(team.category), n = list.indexOf(team) + 1;
+    if (!n) return undefined;
+    const m = SCHED[team.category][round].find((pr) => pr.includes(n));
+    return m ? (list[(m[0] === n ? m[1] : m[0]) - 1] || undefined) : null;
+  };
+  const oppLabel = (team, round) => { const o = opponentOf(team, round); return o === null ? 'BYE' : (o ? o.name : '—'); };
+  const showOpp = () => {
+    const team = teams.find((x) => x.key === $('f-team').value);
+    const round = Number($('f-round').value);
+    const o = team ? opponentOf(team, round) : undefined;
+    paint(team && team.category, 'f-team', 'f-opp');
+    $('f-oscore-wrap').hidden = !o;
+    const noScore = o === null || (!!team && allDone);
+    ['f-score-wrap', 'f-result-wrap', 'f-save-wrap'].forEach((id) => { $(id).hidden = noScore; });
+    $('f-bye').hidden = !(team && o === null);
+    $('f-bye').textContent = team && o === null ? '🎄 ' + team.name + ' has a BYE in Round ' + round + '. There is no score to enter.' : '';
+    if (!team) { $('f-opp').textContent = '—'; $('f-opp-players').textContent = 'Pick a team to see its opponent.'; return; }
+    if (o === null) { $('f-opp').textContent = 'BYE'; $('f-opp-players').textContent = 'This team sits out Round ' + round + '. No match to score.'; }
+    else if (o) { $('f-opp').textContent = o.name; $('f-opp-players').textContent = 'Players: ' + teamPlayers(o) + '  ·  Round ' + round; }
+    else { $('f-opp').textContent = '—'; $('f-opp-players').textContent = 'Not on the schedule.'; }
+  };
+  const fillTeams = () => {
+    const sel = $('f-team'); const keep = sel.value;
+    sel.replaceChildren(new Option(teams.length ? 'Choose a team…' : 'No teams set yet', ''));
+    for (const cat of CATS) {
+      const group = document.createElement('optgroup'); group.label = cat;
+      teams.filter((t) => t.category === cat).forEach((t) => group.appendChild(new Option(t.name, t.key)));
+      if (group.children.length) sel.appendChild(group);
+    }
+    sel.value = keep; showTeamPlayers();
+  };
+  const showTeamPlayers = () => {
+    const t = teams.find((x) => x.key === $('f-team').value);
+    $('f-team-players').textContent = t ? 'Players: ' + teamPlayers(t) : '';
+  };
+  const updateRounds = () => {
+    const sel = $('f-round');
+    const key = $('f-team').value;
+    const team = teams.find((x) => x.key === key);
+    const isBye = (r) => !!team && opponentOf(team, r) === null;
+    const done = new Set(key ? entries.filter((e) => e.team === key).map((e) => Number(e.round)) : []);
+    let next = 1; while ((done.has(next) || isBye(next)) && next <= 6) next++;
+    allDone = next > 6;
+    let last = next - 1; while (last > 0 && isBye(last)) last--;
+    [...sel.options].forEach((o) => {
+      const r = Number(o.value);
+      o.disabled = !(r === next || (isBye(r) && !done.has(r)));
+      o.textContent = 'Round ' + r + (isBye(r) ? ' (BYE)' : done.has(r) ? ' (completed)'
+        : (r === next ? (key ? (last ? '  ·  last completed: Round ' + last : '  ·  first round') : '') : ' (not yet)'));
+    });
+    if (allDone) {
+      const lastOpt = sel.options[sel.options.length - 1];
+      if (!isBye(6)) lastOpt.textContent = 'Round 6 (completed)  ·  all rounds done';
+      sel.value = '6';
+    } else sel.value = String(next);
+    $('f-round-note').hidden = !key;
+    $('f-round-note').textContent = allDone ? 'This team has no more rounds to play. To fix a score, ask the organizer.'
+      : "Only this team's next round can be picked. To fix an earlier score, ask the organizer.";
+    showOpp();
+  };
+  $('f-round').addEventListener('change', showOpp);
+  $('f-team').addEventListener('change', () => { showTeamPlayers(); updateRounds(); renderTeamScores(); });
+  const setResult = (r) => { result = r; $('f-win').setAttribute('aria-pressed', String(r === 'Win')); $('f-loss').setAttribute('aria-pressed', String(r === 'Loss')); };
+  $('f-win').addEventListener('click', () => setResult('Win'));
+  $('f-loss').addEventListener('click', () => setResult('Loss'));
+  const autoResult = () => {
+    const a = $('f-score').value, b = $('f-oscore').value;
+    if (a !== '' && b !== '' && !$('f-oscore-wrap').hidden && Number(a) !== Number(b)) setResult(Number(a) > Number(b) ? 'Win' : 'Loss');
+  };
+  ['f-score', 'f-oscore'].forEach((id) => {
+    $(id).addEventListener('input', (e) => { const v = e.target.value.replace(/[^0-9]/g, ''); if (v !== e.target.value) e.target.value = v; autoResult(); });
+    $(id).addEventListener('focus', (e) => { try { e.target.select(); } catch (_) {} });
+  });
+
+  $('score-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const msg = $('form-msg');
+    const team = teams.find((x) => x.key === $('f-team').value);
+    const round = Number($('f-round').value), raw = $('f-score').value.trim();
+    if (!team) return showMsg(msg, 'Choose a team.', 'bad');
+    if (allDone) return showMsg(msg, 'This team has no more rounds to play.', 'bad');
+    if (opponentOf(team, round) === null) return showMsg(msg, team.name + ' has a BYE in Round ' + round + '. There is no score to enter.', 'bad');
+    if (raw === '') return showMsg(msg, 'Enter the score.', 'bad');
+    if (!/^\d{1,2}$/.test(raw)) return showMsg(msg, 'Enter the score as a whole number (0 or more).', 'bad');
+    const opp = opponentOf(team, round), oraw = $('f-oscore').value.trim();
+    if (opp) {
+      if (oraw === '') return showMsg(msg, "Enter the opponent's score.", 'bad');
+      if (!/^\d{1,2}$/.test(oraw)) return showMsg(msg, "Enter the opponent's score as a whole number (0 or more).", 'bad');
+      if (Number(oraw) === Number(raw)) return showMsg(msg, "The two scores are tied. Check them; a game can't end in a tie.", 'bad');
+      const hi = Math.max(Number(raw), Number(oraw)), lo = Math.min(Number(raw), Number(oraw));
+      const bad = ' is not a valid score. ';
+      if (hi < 11) return showMsg(msg, hi + '–' + lo + bad + 'The winning team needs at least 11 points.', 'bad');
+      if (hi - lo < 2) return showMsg(msg, hi + '–' + lo + bad + 'The winning team must win by 2 points.', 'bad');
+      if (hi > 11 && hi - lo !== 2) return showMsg(msg, hi + '–' + lo + bad + 'Above 11 points, the game ends as soon as one team leads by 2, so the score must be like ' + hi + '–' + (hi - 2) + '.', 'bad');
+      setResult(Number(raw) > Number(oraw) ? 'Win' : 'Loss');
+    }
+    if (!result) return showMsg(msg, 'Choose Win or Loss.', 'bad');
+    if (!isSK()) return showMsg(msg, 'Only scorekeepers can save scores.', 'bad');
+    const score = Number(raw);
+    $('f-save').disabled = true;
+    try {
+      const at = new Date().toISOString();
+      const oscore = opp ? Number(oraw) : null;
+      const batch = db.batch();
+      batch.set(db.collection('entries').doc('t-' + team.key + '-r' + round), {
+        team: team.key, teamName: team.name, players: team.players.map((p) => p.player),
+        opponent: oppLabel(team, round), oppScore: oscore,
+        round, score, result, sk: me.player, at
+      });
+      if (opp) batch.set(db.collection('entries').doc('t-' + opp.key + '-r' + round), {
+        team: opp.key, teamName: opp.name, players: opp.players.map((p) => p.player),
+        opponent: team.name, oppScore: score,
+        round, score: oscore, result: result === 'Win' ? 'Loss' : 'Win', sk: me.player, at
+      });
+      await batch.commit();
+      showMsg(msg, 'Saved: Round ' + round + ', ' + team.name + ' ' + score + (opp ? ' – ' + oscore + ' ' + opp.name : ' (BYE)') + '. ' + team.name + ': ' + result + (opp ? ', ' + opp.name + ': ' + (result === 'Win' ? 'Loss' : 'Win') : '') + '.', 'ok');
+      $('f-score').value = ''; $('f-oscore').value = ''; setResult(''); $('f-team').focus();
+    } catch (e) {
+      if (e && e.code === 'permission-denied') showMsg(msg, "The database refused this score. Ask the organizer to check the database rules.", 'bad');
+      else showMsg(msg, "The score didn't save. Check your connection and press Save score again.", 'bad');
+    } finally { $('f-save').disabled = false; }
+  });
+
+  const renderTeamScores = () => {
+    const team = teams.find((x) => x.key === $('f-team').value);
+    $('ts-empty').hidden = !!team; $('ts-wrap').hidden = !team;
+    if (!team) return;
+    $('ts-name').textContent = team.name;
+    $('ts-sub').textContent = team.category + '  ·  Players: ' + teamPlayers(team);
+    paint(team.category, 'ts-name', 'ts-total');
+    const games = teamGames(team);
+    let total = 0, wins = 0, played = 0;
+    const body = $('ts-body'); body.replaceChildren();
+    ROUNDS.forEach((r) => {
+      const g = games[r], opp = oppLabel(team, r);
+      const tr = document.createElement('tr');
+      const cell = (text, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; };
+      cell('Round ' + r, 'l'); cell(opp, 'l');
+      if (g) {
+        played++; total += Number(g.score) || 0; if (g.result === 'Win') wins++;
+        cell((g.oppScore === null || g.oppScore === undefined) ? String(g.score) : g.score + '–' + g.oppScore);
+        const td = cell('', 'l'); const t = document.createElement('span'); t.className = 'tag ' + (g.result === 'Win' ? 'win' : 'loss'); t.textContent = g.result; td.appendChild(t);
+      } else { cell('—'); cell(opp === 'BYE' ? 'BYE' : 'Not played', 'l'); }
+      body.appendChild(tr);
+    });
+    $('ts-total').textContent = played ? String(total) : '—';
+    $('ts-foot').textContent = played ? String(total) : '—';
+    $('ts-record').textContent = played ? wins + '–' + (played - wins) : '—';
+  };
+
+  const renderLog = () => {
+    renderTeamScores();
+    const body = $('log-body'); body.replaceChildren();
+    const list = [...entries].sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+    $('log-empty').hidden = list.length > 0; $('log').hidden = list.length === 0;
+    list.forEach((e) => {
+      const tr = document.createElement('tr');
+      const tm = teams.find((x) => x.key === e.team);
+      const opp = tm ? oppLabel(tm, Number(e.round)) : (e.opponent || '—');
+      const sc = (e.oppScore === null || e.oppScore === undefined) ? String(e.score) : e.score + '–' + e.oppScore;
+      const cells = ['Round ' + e.round, e.teamName || '', opp, sc, null, label(byNum.get(e.sk)) || ''];
+      cells.forEach((v, i) => {
+        const td = document.createElement('td');
+        if (i !== 3) td.className = 'l';
+        if (i === 4) { const t = document.createElement('span'); t.className = 'tag ' + (e.result === 'Win' ? 'win' : 'loss'); t.textContent = e.result; td.appendChild(t); }
+        else td.textContent = v;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  };
+
+  // ---------- Start ----------
+  roster = ROSTER; access = ACCESS;
+  roster.forEach((p) => byNum.set(p.player, p));
+  buildTeams(); fillTeams(); updateRounds();
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
+  } catch (e) {
+    $('blocked').hidden = false; $('s-login').hidden = true; return;
+  }
+  window.__arpg = {db};
+  let fromLink = '';
+  try { fromLink = decodeURIComponent((location.hash || '').slice(1)).trim(); } catch (_) {}
+  if (/^\d{4}$/.test(fromLink)) login(fromLink);
+  else if (/^\d{4}$/.test(loadCode())) login(loadCode(), true);
+  db.collection('entries').limit(1000).onSnapshot((snap) => {
+    entries = snap.docs.map((d) => d.data());
+    updateRounds(); renderStats(); renderLog(); renderBoard();
+  }, () => { $('blocked').hidden = false; });
+})();
+</script>
+
+</body></html>
