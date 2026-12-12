@@ -822,7 +822,7 @@ const ACCESS = [{"hash": "a1e93f34271e6752df357f191a86f17f7aba8b3dc328536a5f8033
   let fromLink = '';
   try { fromLink = decodeURIComponent((location.hash || '').slice(1)).trim(); } catch (_) {}
   if (/^\d{4}$/.test(fromLink)) login(fromLink);
-  else if (/^\d{4}$/.test(loadCode())) login(loadCode(), true);
+  
   db.collection('entries').limit(1000).onSnapshot((snap) => {
     entries = snap.docs.map((d) => d.data());
     updateRounds(); renderStats(); renderLog(); renderBoard(); renderSchedule();
